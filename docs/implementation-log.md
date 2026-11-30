@@ -33,3 +33,10 @@
 - Ran `dvc add data/raw/AmesHousing.txt` successfully after excluding virtual-environment and test caches from DVC scans. Git tracks the DVC pointer and ignore rules. The initial DVC initialization encountered a Windows permissions error after creating its config files. Local DVC tracking is verified. Remote configuration and full DVC pipeline reproduction remain for M3.
 - No model was trained or evaluated. Before M2 training, record the candidate grids, five-fold validation policy and selection rules.
 - Re-ran `python -m src.housepredict.data acquire --raw .venv/repro/AmesHousing.txt` in a new directory and prepared those bytes with `--output .venv/repro/processed`. All three output hashes matched the original run. A final `python -m pytest -q` passed all 8 tests in 3.75 seconds.
+
+### M2 model comparison
+
+- Committed the [selection protocol](model-selection.md), training entry point and candidate smoke test as `9c53592` before training. Ran `python -m pytest -q` with Python 3.11.18. All 9 tests passed in 4.71 seconds.
+- Ran `python -m src.housepredict.training --code-revision 9c53592be4fa3f97aeb7219938a11d6498d6ae40` on the existing verified M1 split. The MLP with 64 units won on mean CV RMSE and was evaluated with the baseline on the held-out set. The command wrote the candidate and its manifest under `artifacts/m2`. See [observed metrics and plot](m2-model-comparison.md).
+- Verified the candidate SHA-256 using `Get-FileHash artifacts/m2/candidate.joblib` and independently with Python before deserializing the local artifact. The loaded pipeline produced finite nonnegative predictions on ten development rows. A second command targeting the same run directory raised the expected evaluation guard before reading the test set.
+- The release decision is pending explicit production promotion approval. M3 tracking and registry integration are pending.
