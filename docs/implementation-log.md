@@ -40,3 +40,12 @@
 - Ran `python -m src.housepredict.training --code-revision 9c53592be4fa3f97aeb7219938a11d6498d6ae40` on the existing verified M1 split. The MLP with 64 units won on mean CV RMSE and was evaluated with the baseline on the held-out set. The command wrote the candidate and its manifest under `artifacts/m2`. See [observed metrics and plot](m2-model-comparison.md).
 - Verified the candidate SHA-256 using `Get-FileHash artifacts/m2/candidate.joblib` and independently with Python before deserializing the local artifact. The loaded pipeline produced finite nonnegative predictions on ten development rows. A second command targeting the same run directory raised the expected evaluation guard before reading the test set.
 - The release decision is pending explicit production promotion approval. M3 tracking and registry integration are pending.
+
+### M3 local DVC and MLflow
+
+- Installed MLflow 3.18.0 with `uv --no-cache pip install --python .venv/py311/Scripts/python.exe -c requirements.txt mlflow`. Captured the additional Windows Python 3.11 pins in `requirements-tracking.txt`. The package check reported 182 compatible packages.
+- Ran `dvc repro` with the Python 3.11 Scripts directory on PATH. It prepared the versioned Ames source and re-ran the development comparison. All 35 fold RMSE values matched M2 exactly and the same candidate won. The second `dvc repro` skipped the current stages. The held-out report remains the original M2 evaluation.
+- Ran `python -m src.housepredict.tracking` to import seven candidate runs into local SQLite. The importer verifies the artifact digest and records metrics, fold scores, settings, lineage and the evaluation manifest. The selected run also stores the candidate and comparison chart.
+- Ran `python -m pytest -q` with the tracking dependencies installed. All 10 tests passed in 7.07 seconds.
+- Repeated the import and queried the SQLite backend with `MlflowClient`. It returned seven finished runs, test metrics on the baseline and selected candidate, and an empty registry. Downloaded the stored candidate and verified its SHA-256 against the M2 manifest.
+- Registry promotion remains pending explicit approval. A shared DVC remote and external deployment remain pending authorization and source publication terms.

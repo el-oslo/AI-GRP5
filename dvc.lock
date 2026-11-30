@@ -1,0 +1,55 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m src.housepredict.data prepare --output data/pipeline
+    deps:
+    - path: data/raw/AmesHousing.txt
+      hash: md5
+      md5: c2997eb69ab4bf946b9fbdb7e6805e36
+      size: 960807
+    - path: requirements.txt
+      hash: md5
+      md5: 930d1602e23da780ab9a749ac4c6c7f2
+      size: 2561
+    - path: src/housepredict/data.py
+      hash: md5
+      md5: d4b4ddab6526549c0ebb09a9bba61dfa
+      size: 4494
+    outs:
+    - path: data/pipeline
+      hash: md5
+      md5: 67c84b9077305f4c50116770c8a50b47.dir
+      size: 316119
+      nfiles: 3
+  compare:
+    cmd: python -m src.housepredict.training --cv-only --data data/pipeline --output artifacts/dvc
+    deps:
+    - path: data/pipeline/development.csv
+      hash: md5
+      md5: cf6b9cee15b725b2cf55837f8f86958b
+      size: 110609
+    - path: data/pipeline/split.json
+      hash: md5
+      md5: d4b32b37c66fb5a67cd85f043b4952fa
+      size: 177801
+    - path: requirements.txt
+      hash: md5
+      md5: 930d1602e23da780ab9a749ac4c6c7f2
+      size: 2561
+    - path: src/housepredict/data.py
+      hash: md5
+      md5: d4b4ddab6526549c0ebb09a9bba61dfa
+      size: 4494
+    - path: src/housepredict/preprocessing.py
+      hash: md5
+      md5: cc57905b47e345b220e0811be1f6dcc9
+      size: 914
+    - path: src/housepredict/training.py
+      hash: md5
+      md5: 6c7b2787f494b7ae5d67392f61124a32
+      size: 6866
+    outs:
+    - path: artifacts/dvc/development-cv.json
+      hash: md5
+      md5: 88247747d5e070df6754bdc5fbe7f1da
+      size: 2943

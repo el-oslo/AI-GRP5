@@ -64,10 +64,10 @@ def evaluate(estimator, data: pd.DataFrame) -> dict:
     }
 
 
-def train(data_dir: Path, output: Path, code_revision: str) -> None:
+def train(data_dir: Path, output: Path, code_revision: str | None, *, cv_only: bool = False) -> None:
     output.mkdir(parents=True, exist_ok=True)
     marker = output / "test-evaluation-started"
-    if marker.exists():
+    if marker.exists() and not cv_only:
         raise FileExistsError(f"Held-out evaluation already started in {output}")
 
     split = json.loads((data_dir / "split.json").read_text(encoding="utf-8"))
@@ -101,6 +101,12 @@ def train(data_dir: Path, output: Path, code_revision: str) -> None:
         if not all(np.isfinite(scores[key]).all() for key in ("test_rmse", "test_mae", "test_r2")):
             raise ValueError(f"Nonfinite cross-validation metrics for {name}")
     name = min((name for name in models if name != "median"), key=lambda name: results[name]["rmse"])
+    if cv_only:
+        (output / "development-cv.json").write_text(
+            json.dumps({"selected": name, "candidates": results}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        return
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", ConvergenceWarning)
         selected = models[name].fit(development[FEATURES], development[TARGET])
@@ -137,9 +143,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/processed"))
     parser.add_argument("--output", type=Path, default=Path("artifacts/m2"))
-    parser.add_argument("--code-revision", required=True, help="Git commit of the training implementation")
+    parser.add_argument("--code-revision", help="Git commit of the training implementation")
+    parser.add_argument("--cv-only", action="store_true", help="Compare candidates using development data")
     args = parser.parse_args()
-    train(args.data, args.output, args.code_revision)
+    if not args.cv_only and not args.code_revision:
+        parser.error("--code-revision is required for held-out evaluation")
+    train(args.data, args.output, args.code_revision, cv_only=args.cv_only)
 
 
 if __name__ == "__main__":

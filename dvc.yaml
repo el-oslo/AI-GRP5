@@ -1,0 +1,20 @@
+stages:
+  prepare:
+    cmd: python -m src.housepredict.data prepare --output data/pipeline
+    deps:
+      - data/raw/AmesHousing.txt
+      - src/housepredict/data.py
+      - requirements.txt
+    outs:
+      - data/pipeline
+  compare:
+    cmd: python -m src.housepredict.training --cv-only --data data/pipeline --output artifacts/dvc
+    deps:
+      - data/pipeline/development.csv
+      - data/pipeline/split.json
+      - src/housepredict/data.py
+      - src/housepredict/preprocessing.py
+      - src/housepredict/training.py
+      - requirements.txt
+    outs:
+      - artifacts/dvc/development-cv.json

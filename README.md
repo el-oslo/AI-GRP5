@@ -48,3 +48,25 @@ $python = '.\.venv\Scripts\python.exe' # Use .venv\py311\Scripts\python.exe for 
 The acquisition command retrieves the original journal file and checks its SHA-256. The DVC pointer records the same file for local versioning. A clean checkout can retrieve it directly from the journal. A shared DVC remote is pending.
 
 Preparation writes `development.csv`, `test.csv`, and `split.json` under `data/processed`. Open [the EDA notebook](notebooks/01-ames-eda.ipynb) with the Python 3.11 kernel after preparation. Use the development partition for exploration and tuning. Keep the test partition for the final model evaluation.
+
+## Reproduce the development comparison and inspect MLflow
+
+Use an activated Python 3.11 environment so DVC can resolve the same `python` executable for each stage. On Windows, prepending the environment's `Scripts` folder to `PATH` also works.
+
+```powershell
+python -m pip install -r requirements-tracking.txt
+python -m src.housepredict.data acquire
+dvc repro
+dvc dag
+```
+
+`dvc repro` prepares the pinned source and writes the five-fold development comparison to `artifacts/dvc/development-cv.json`. The held-out evaluation is a separate explicit command documented in the [selection protocol](docs/model-selection.md). See the [recorded M2 results](docs/m2-model-comparison.md).
+
+With the verified local M2 artifact and manifest under `artifacts/m2`, import the completed evaluation and open the loopback tracking UI:
+
+```powershell
+python -m src.housepredict.tracking
+mlflow server --backend-store-uri sqlite:///artifacts/mlflow.db --host 127.0.0.1 --port 5000
+```
+
+Open `http://127.0.0.1:5000` and select **HousePredict**. Compare the runs by CV RMSE. The approved release will need a registry version linked to the verified model digest. The registry is pending approval, and remote dataset access is pending authorized storage and source terms.
