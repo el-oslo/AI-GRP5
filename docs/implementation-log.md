@@ -16,3 +16,10 @@
 - Ran `Get-FileHash .venv/house_prices.arff -Algorithm SHA256` and the corresponding MD5 check. The MD5 matched OpenML. Inspected the header using `Select-String` and read the data section with the Python standard-library CSV reader using single-quote quoting. The first probe expected a lowercase data marker. Case-insensitive matching produced 1,460 rows of 81 fields, all with positive integer targets and unique row IDs.
 - Recorded provenance and verified mappings in [dataset-source.md](dataset-source.md). Terms and reference runtime verification remain open. M1 has not started.
 - The [Journal of Statistics Education archive](https://jse.amstat.org/jse_data_archive.htm) lists Dean De Cock's original 2,930-row Ames dataset. The journal's [data usage policy](https://jse.amstat.org/jse_users.htm) explicitly permits teaching use and calls for author consent for publication. This is a fallback candidate with documented teaching terms. Adopting it would change the source artifact and require a fresh checksum, feature mapping, and split review.
+
+### M0 coursework exit
+
+- The user selected the original journal archive for coursework and confirmed Python 3.11 as the reference runtime. The public release remains pending source terms and hosting authorization.
+- Downloaded the archive with `Invoke-WebRequest` and verified it with `Get-FileHash .venv/AmesHousing.txt` and a pandas tab-separated read. Observed 2,930 rows, 82 columns, 2,930 unique parcel IDs and row IDs, zero full-row duplicates, and a minimum sale price of USD 12,789.
+- Installed CPython 3.11.18 with `uv python install 3.11 --no-bin` using the workspace-local install directory and created `.venv/py311`. The existing 3.14 environment remains available.
+- Verified imports for pandas, scikit-learn, pytest, DVC, nbclient and Matplotlib. Ran `uv --no-cache pip freeze --python .venv/py311/Scripts/python.exe` to capture the Windows data-stack snapshot and `uv --no-cache pip check --python .venv/py311/Scripts/python.exe` to verify all 139 installed packages are compatible. Later milestones will verify their own dependencies and Linux compatibility.

@@ -23,3 +23,15 @@ Build a public educational house-price estimator and demonstrate a reproducible 
 - Four-week indicative schedule; no fixed submission date supplied.
 
 No code, dataset, trained model, hosting account or live service is included in this handover.
+
+## Local coursework setup on Windows
+
+Use Python 3.11 and run the commands from the repository root. Docker is used for the M5 smoke test in GitHub Actions and for deployment. The current dependency snapshot covers the Windows data and test stack.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+For the workspace-local Python 3.11 environment created during bootstrap, the interpreter path is `.\.venv\py311\Scripts\python.exe`. See [dataset provenance and usage terms](docs/dataset-source.md).

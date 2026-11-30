@@ -1,0 +1,8 @@
+pandas
+numpy
+scikit-learn
+matplotlib
+pytest
+dvc
+nbclient
+ipykernel
