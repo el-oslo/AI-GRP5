@@ -35,3 +35,16 @@ py -3.11 -m venv .venv
 ```
 
 For the workspace-local Python 3.11 environment created during bootstrap, the interpreter path is `.\.venv\py311\Scripts\python.exe`. See [dataset provenance and usage terms](docs/dataset-source.md).
+
+## Prepare data and run tests
+
+```powershell
+$python = '.\.venv\Scripts\python.exe' # Use .venv\py311\Scripts\python.exe for the bootstrap environment.
+& $python -m src.housepredict.data acquire
+& $python -m src.housepredict.data prepare
+& $python -m pytest -q
+```
+
+The acquisition command retrieves the original journal file and checks its SHA-256. The DVC pointer records the same file for local versioning. A clean checkout can retrieve it directly from the journal. A shared DVC remote is pending.
+
+Preparation writes `development.csv`, `test.csv`, and `split.json` under `data/processed`. Open [the EDA notebook](notebooks/01-ames-eda.ipynb) with the Python 3.11 kernel after preparation. Use the development partition for exploration and tuning. Keep the test partition for the final model evaluation.
