@@ -23,11 +23,17 @@ async def lifespan(app: FastAPI):
     digest = os.environ.get("HOUSEPREDICT_MODEL_SHA256")
     if digest:
         try:
-            app.state.model = load_model(
+            model = load_model(
                 Path(os.environ.get("HOUSEPREDICT_MANIFEST", "artifacts/m2/manifest.json")),
                 Path(os.environ.get("HOUSEPREDICT_MODEL", "artifacts/m2/candidate.joblib")),
                 digest,
             )
+            if (
+                os.getenv("HOUSEPREDICT_REQUIRE_APPROVED") == "1"
+                and model.manifest["approval_status"] != "approved"
+            ):
+                raise ValueError("This environment requires an approved model")
+            app.state.model = model
         except Exception:
             logger.exception("HousePredict model failed startup verification")
     yield

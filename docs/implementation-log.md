@@ -56,3 +56,11 @@
 - Installed Streamlit and HTTPX under Python 3.11.18 with the previous dependency pins as constraints. Captured the additional pins in `requirements-app.txt`. The dependency check reported 189 compatible packages.
 - Ran `python -m pytest -q`. All 21 tests passed. Starlette emitted a deprecation warning for the test client's HTTPX integration.
 - An initial Uvicorn smoke attempt hit Windows socket error 10013 on a fixed port. On 2026-12-15, a Python harness started Uvicorn on an OS-assigned loopback port with the verified M2 digest and allowed up to 180 seconds for startup. Streamlit's `AppTest.from_file("frontend/app.py")` loaded all nine fields and submitted the default form over HTTP. Readiness and prediction returned 200, the UI displayed $201,509 USD, an empty prediction body returned 422, and the pending metrics endpoint returned 503. The harness shut down the server.
+
+### M5 delivery preparation
+
+- Added Python 3.11 Dockerfiles, Compose health checks, Caddy HTTPS routing, a GitHub Actions container smoke job using a disposable fixture, and manually dispatched GHCR publication and SSH deployment. Deployment uses image digests and an approved model directory on the host. See the [deployment and rollback runbook](deployment.md).
+- Ran `python -m compileall -q src backend frontend deploy tests` and `python -m pytest -q`. All 22 tests passed. Starlette reported the existing HTTPX TestClient deprecation warning.
+- Parsed the workflow and Compose YAML with PyYAML and checked the deployment script and workflow shell steps using `bash -n`. A local Bash harness with Docker and HTTPS stubs exercised a successful release and a failed release restoring the previous release. The stubs did not exercise container or VPS behavior.
+- Marked the Windows-only `pywin32` pin and refreshed `dvc.lock` with `dvc repro`. Both development stages completed.
+- Docker is unavailable on this workstation. The GitHub CLI reported an invalid token for the configured account. Hosted CI, container builds and smoke checks, publication, VPS deployment, latency and live rollback remain pending. Production model approval, source publication terms, and authorized hosting also remain open.

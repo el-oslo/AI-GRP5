@@ -1,0 +1,9 @@
+services:
+  backend:
+    environment:
+      HOUSEPREDICT_REQUIRE_APPROVED: "0"
+    ports:
+      - "127.0.0.1:8000:8000"
+  caddy:
+    ports: !override
+      - "127.0.0.1:8080:80"

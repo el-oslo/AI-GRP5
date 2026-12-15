@@ -95,3 +95,10 @@ def test_approved_metrics_have_split_labels(configure_model):
         assert set(client.get("/api/v1/model/metrics").json()) == {
             "model_version", "development_cv", "held_out_test",
         }
+
+
+def test_release_environment_rejects_pending_model(configure_model, monkeypatch):
+    configure_model()
+    monkeypatch.setenv("HOUSEPREDICT_REQUIRE_APPROVED", "1")
+    with TestClient(app) as client:
+        assert client.get("/ready").status_code == 503

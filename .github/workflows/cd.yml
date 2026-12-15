@@ -1,0 +1,71 @@
+name: Delivery
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Delivery operation
+        required: true
+        type: choice
+        options: [publish, deploy]
+      release:
+        description: Host release ID for deployment
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency: housepredict-delivery
+jobs:
+  publish:
+    if: inputs.operation == 'publish'
+    runs-on: ubuntu-latest
+    environment: registry
+    permissions:
+      contents: read
+      packages: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Require passing CI for this commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          matches="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq '.total_count')"
+          (( matches > 0 ))
+      - name: Publish app images
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for service in backend frontend; do
+            image="$repo/$service:$GITHUB_SHA"
+            docker build -f "$service/Dockerfile" +              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" +              --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image" .
+            docker push "$image"
+            docker image inspect --format '{{index .RepoDigests 0}}' "$image" >> "$GITHUB_STEP_SUMMARY"
+          done
+  deploy:
+    if: inputs.operation == 'deploy'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy staged release
+        env:
+          RELEASE: ${{ inputs.release }}
+          SSH_HOST: ${{ vars.HOUSEPREDICT_SSH_HOST }}
+          SSH_USER: ${{ vars.HOUSEPREDICT_SSH_USER }}
+          SSH_KEY: ${{ secrets.HOUSEPREDICT_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.HOUSEPREDICT_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]
+          keydir="$(mktemp -d)"
+          trap 'rm -rf "$keydir"' EXIT
+          chmod 700 "$keydir"
+          printf '%s\n' "$SSH_KEY" > "$keydir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$keydir/known_hosts"
+          chmod 600 "$keydir/key"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$keydir/known_hosts" +            -i "$keydir/key" -- "$SSH_USER@$SSH_HOST" "bash ~/housepredict/deploy/release.sh $RELEASE"

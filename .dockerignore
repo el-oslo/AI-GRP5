@@ -1,0 +1,9 @@
+**
+!requirements*.txt
+!src/
+!src/housepredict/
+!src/housepredict/*.py
+!backend/
+!backend/app.py
+!frontend/
+!frontend/app.py

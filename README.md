@@ -98,3 +98,5 @@ Invoke-RestMethod http://127.0.0.1:8000/ready
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/predict -Method Post -ContentType 'application/json' -Body ($request | ConvertTo-Json)
 python -m pytest -q
 ```
+
+See the [delivery and rollback runbook](docs/deployment.md) for the GitHub Actions container check and the authorized VPS release procedure.

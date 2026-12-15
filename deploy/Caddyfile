@@ -1,0 +1,10 @@
+{$HOUSEPREDICT_DOMAIN} {
+	request_body {
+		max_size 1MB
+	}
+	@api path /api /api/* /ready /health /docs /redoc /openapi.json
+	respond @api 404
+	reverse_proxy frontend:8501 {
+		health_uri /_stcore/health
+	}
+}

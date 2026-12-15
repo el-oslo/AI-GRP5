@@ -1,0 +1,56 @@
+name: housepredict
+x-logging: &rotated-logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+services:
+  backend:
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE}
+    environment:
+      HOUSEPREDICT_MODEL: /model/candidate.joblib
+      HOUSEPREDICT_MANIFEST: /model/manifest.json
+      HOUSEPREDICT_MODEL_SHA256: ${HOUSEPREDICT_MODEL_SHA256:?Set verified digest}
+      HOUSEPREDICT_REQUIRE_APPROVED: "1"
+    volumes:
+      - ${MODEL_DIR:?Set MODEL_DIR}:/model:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    logging: *rotated-logs
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}
+    environment:
+      HOUSEPREDICT_API_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    logging: *rotated-logs
+  caddy:
+    image: caddy:2.10.2-alpine
+    environment:
+      HOUSEPREDICT_DOMAIN: ${HOUSEPREDICT_DOMAIN:?Set HOUSEPREDICT_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *rotated-logs
+volumes:
+  caddy-data:
+  caddy-config:
