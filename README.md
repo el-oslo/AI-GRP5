@@ -70,3 +70,31 @@ mlflow server --backend-store-uri sqlite:///artifacts/mlflow.db --host 127.0.0.1
 ```
 
 Open `http://127.0.0.1:5000` and select **HousePredict**. Compare the runs by CV RMSE. The approved release will need a registry version linked to the verified model digest. The registry is pending approval, and remote dataset access is pending authorized storage and source terms.
+
+## Run the local prediction demo
+
+From the repository root, use the Python 3.11 environment in two terminals. Install the app dependencies once.
+
+```powershell
+python -m pip install -r requirements-app.txt
+$env:HOUSEPREDICT_MODEL_SHA256 = '3e1f1d4de9841f2e15c6179d89f68ada19bccc1dbaca524abd41d7345654a1b8'
+python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+The example digest is from the verified M2 run. The API expects its local candidate and manifest under `artifacts/m2`. Set the paths using the variables in `.env.example` if your authorized artifact is stored elsewhere. Use the digest from the trusted run record.
+
+```powershell
+python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open `http://127.0.0.1:8501` and submit the form. The API accepts square feet, uses the fitted preprocessing pipeline, and returns a price in historical USD. The candidate is for local coursework. The approved metrics endpoint returns 503 while the release remains pending.
+
+```powershell
+$request = @{
+  GrLivArea = 1600; OverallQual = 7; YearBuilt = 2005; BedroomAbvGr = 3
+  FullBath = 2; GarageCars = 2; Neighborhood = 'NAmes'; LotArea = 8500; TotalBsmtSF = 900
+}
+Invoke-RestMethod http://127.0.0.1:8000/ready
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/predict -Method Post -ContentType 'application/json' -Body ($request | ConvertTo-Json)
+python -m pytest -q
+```

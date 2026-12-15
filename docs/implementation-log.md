@@ -49,3 +49,10 @@
 - Ran `python -m pytest -q` with the tracking dependencies installed. All 10 tests passed in 7.07 seconds.
 - Repeated the import and queried the SQLite backend with `MlflowClient`. It returned seven finished runs, test metrics on the baseline and selected candidate, and an empty registry. Downloaded the stored candidate and verified its SHA-256 against the M2 manifest.
 - Registry promotion remains pending explicit approval. A shared DVC remote and external deployment remain pending authorization and source publication terms.
+
+### M4 local prediction application
+
+- Added the FastAPI inference endpoints, shared request schema, digest-verified artifact loader, and Streamlit form. Public input limits come from the original Ames archive. The local M2 candidate serves predictions in historical USD. The metrics endpoint requires approved evaluation metadata.
+- Installed Streamlit and HTTPX under Python 3.11.18 with the previous dependency pins as constraints. Captured the additional pins in `requirements-app.txt`. The dependency check reported 189 compatible packages.
+- Ran `python -m pytest -q`. All 21 tests passed. Starlette emitted a deprecation warning for the test client's HTTPX integration.
+- An initial Uvicorn smoke attempt hit Windows socket error 10013 on a fixed port. The follow-up smoke harness used an OS-assigned loopback port.
