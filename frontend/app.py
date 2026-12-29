@@ -47,7 +47,10 @@ if submitted:
             response = httpx.post(f"{API}/api/v1/predict", json=values, timeout=5)
             response.raise_for_status()
             prediction = response.json()
-        st.metric("Estimated sale price", f"${prediction['prediction_usd']:,.0f} USD")
+        price = prediction["prediction_usd"]
+        previous = st.session_state.get("last_price")
+        st.metric("Estimated sale price", f"${price:,.0f} USD", delta=None if previous is None else f"{price - previous:+,.0f} USD")
+        st.session_state["last_price"] = price
     except httpx.HTTPStatusError as error:
         if error.response.status_code == 422:
             errors = error.response.json()["detail"]
