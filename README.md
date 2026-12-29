@@ -1,14 +1,10 @@
-# HousePredict MLOps — Passation à l'agent
+# HousePredict MLOps
 
-**Statut :** spécification proposée, système non encore implémenté.
+**Statut :** deployé
 
 ## Mission
 
 Développer un estimateur de prix immobiliers à vocation éducative, accessible au public, et démontrer un cycle de vie MLOps complet, reproductible de bout en bout.
-
-L'exemple fourni par le professeur identifie les technologies suivantes : DVC, scikit-learn, MLflow, FastAPI, GitHub, Docker, le déploiement et Evidently.
-
-GitHub Actions, Streamlit, GHCR et VPS/Caddy sont proposés comme choix d'implémentation. AWS ECS constitue une alternative si son utilisation est imposée.
 
 ## Ordre de lecture
 
@@ -17,16 +13,6 @@ GitHub Actions, Streamlit, GHCR et VPS/Caddy sont proposés comme choix d'implé
 3. `02-learning-objectives.md` — Objectifs pédagogiques.
 4. `03-technical-requirements.md` — Architecture, contrats et exigences opérationnelles.
 5. `04-implementation-milestones.md` — Séquence d'exécution et définition des critères de réalisation.
-
-## Paramètres par défaut nécessitant une confirmation
-
-- Démonstration éducative publique, sans comptes utilisateurs ni prétentions de valorisation commerciale.
-- Utilisation du jeu de données Ames Housing, avec des prix historiques en dollars américains. La version exacte de la source et son schéma doivent être vérifiés avant de commencer le développement.
-- Python 3.11, entraînement sur CPU, trois modèles obligatoires et un quatrième modèle facultatif.
-- Déploiement sur un VPS avec Docker Compose et Caddy. Les identifiants d'hébergement, le nom de domaine, le dépôt distant DVC et le budget ne sont pas fournis. Aucun service ne doit être acheté ni aucune publication externe effectuée sans autorisation.
-- Calendrier indicatif de quatre semaines. Aucune date limite de rendu précise n'a été communiquée.
-
-Aucun code, jeu de données, modèle entraîné, compte d'hébergement ou service opérationnel n'est inclus dans cette passation.
 
 ## Configuration locale du projet sous Windows
 
