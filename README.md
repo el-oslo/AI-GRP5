@@ -29,7 +29,7 @@ No code, dataset, trained model, hosting account or live service is included in 
 Use Python 3.11 and run the commands from the repository root. Docker is used for the M5 smoke test in GitHub Actions and for deployment. The current dependency snapshot covers the Windows data and test stack.
 
 ```powershell
-py -3.11 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip check
 ```
