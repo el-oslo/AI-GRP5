@@ -37,7 +37,7 @@ Docker est utilisé pour le test de vérification rapide (smoke test) M5 dans Gi
 L'instantané actuel des dépendances couvre l'environnement Windows pour le traitement des données et l'exécution des tests.
 
 ```powershell
-py -3.11 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip check
 ```

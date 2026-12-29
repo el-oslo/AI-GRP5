@@ -9,8 +9,8 @@ stages:
       size: 960807
     - path: requirements.txt
       hash: md5
-      md5: c94b3105ab61a1d23ae366db7001c4ef
-      size: 2586
+      md5: dcf1b5310c7df4cf816c855f2a5c56c1
+      size: 2447
     - path: src/housepredict/data.py
       hash: md5
       md5: d4b4ddab6526549c0ebb09a9bba61dfa
@@ -22,7 +22,8 @@ stages:
       size: 316119
       nfiles: 3
   compare:
-    cmd: python -m src.housepredict.training --cv-only --data data/pipeline --output artifacts/dvc
+    cmd: python -m src.housepredict.training --cv-only --data data/pipeline 
+      --output artifacts/dvc
     deps:
     - path: data/pipeline/development.csv
       hash: md5
@@ -34,8 +35,8 @@ stages:
       size: 177801
     - path: requirements.txt
       hash: md5
-      md5: c94b3105ab61a1d23ae366db7001c4ef
-      size: 2586
+      md5: dcf1b5310c7df4cf816c855f2a5c56c1
+      size: 2447
     - path: src/housepredict/data.py
       hash: md5
       md5: d4b4ddab6526549c0ebb09a9bba61dfa
@@ -51,5 +52,5 @@ stages:
     outs:
     - path: artifacts/dvc/development-cv.json
       hash: md5
-      md5: 084a45ccd98b418e139f8ecbad1dd0ec
-      size: 2943
+      md5: 20272c2eb86d7b58f3ab561dfdd9c824
+      size: 2944
