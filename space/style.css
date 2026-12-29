@@ -1,0 +1,77 @@
+:root {
+  --sky: #cfe3ea;
+  --paper: #ffffff;
+  --ink: #17324d;
+  --roof: #41566b;
+  --grass: #7fa65a;
+  --soil: #5d4a3c;
+  --corn: #f5c02c;
+  --error: #a3201d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1.0625rem/1.5 "Avenir Next", "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+}
+main { display: grid; min-height: 100vh; }
+.scene { background: var(--sky); display: flex; flex-direction: column; }
+h1 {
+  margin: 0;
+  padding: 2rem 1.5rem 0;
+  max-width: 22ch;
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  font-weight: 700;
+  text-wrap: balance;
+}
+#house { display: block; width: 100%; margin-top: auto; }
+#house rect, #house polygon { transition: all .25s ease-out; }
+#result { background: var(--soil); color: #fff; padding: 1rem 1.5rem 1.5rem; min-height: 6.5rem; }
+#result p { margin: 0; }
+#result .price { font-size: 2.4rem; line-height: 1.2; font-weight: 700; }
+form { padding: 2rem 1.5rem; max-width: 40rem; }
+#fields { display: grid; gap: 1.1rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.field { display: flex; flex-direction: column; }
+.field.wide { grid-column: 1 / -1; }
+label { font-weight: 600; }
+.hint { font-size: .9rem; color: #48607a; }
+input, select {
+  width: 100%;
+  margin-top: auto;
+  padding: .55rem .65rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1.5px solid #6d8297;
+  border-radius: 4px;
+}
+[aria-invalid="true"] { border-color: var(--error); border-width: 2px; }
+.error, #problem { color: var(--error); font-weight: 600; }
+.error { font-size: .9rem; }
+.error:empty, #problem:empty { display: none; }
+button {
+  margin-top: 1.5rem;
+  padding: .8rem 1.5rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--corn);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+button:hover { background: #ffd04a; }
+button:disabled { background: #d9dfe5; cursor: progress; }
+:focus-visible { outline: 3px solid #1267b3; outline-offset: 2px; }
+.note { font-size: .95rem; max-width: 60ch; }
+.note a { color: inherit; }
+@media (min-width: 60rem) {
+  main { grid-template-columns: 1.1fr 1fr; }
+  .scene { position: sticky; top: 0; height: 100vh; }
+  h1 { padding: 2.5rem 2.5rem 0; }
+  #result { padding-inline: 2.5rem; }
+  form { padding: 2.5rem; align-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { #house * { transition: none !important; } }
