@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>HousePredict</title>
+  <meta name="description" content="Estimez le prix de vente d'une maison à Ames, dans l'Iowa, entre 2006 et 2010.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section class="scene" aria-labelledby="title">
+      <h1 id="title">À quel prix cette maison se serait-elle vendue à Ames, dans l'Iowa ?</h1>
+      <svg id="house" viewBox="0 0 640 400" aria-hidden="true"></svg>
+      <div id="result" role="status"></div>
+    </section>
+
+    <form id="form" novalidate>
+      <div id="fields"></div>
+      <button type="submit" id="submit" disabled>Estimer le prix de vente</button>
+      <p id="problem" role="alert"></p>
+      <p class="note">À but pédagogique uniquement. Le modèle a appris à partir de ventes conclues entre 2006 et 2010, et ses prix sont en dollars américains de l'époque. Ne l'utilisez pas pour évaluer une vraie maison.</p>
+      <p class="note">Données : Dean De Cock, <a href="https://jse.amstat.org/v19n3/decock.pdf"><span lang="en">Ames, IA Real Estate Data</span></a>, <span lang="en">Journal of Statistics Education</span> 19(3), 2011.</p>
+      <noscript><p>Cette page a besoin de JavaScript pour dessiner la maison et demander une estimation.</p></noscript>
+    </form>
+  </main>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -4,17 +4,35 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from src.housepredict.inference import LoadedModel, load_model
 from src.housepredict.schema import PredictionInput, SCHEMA_VERSION, input_metadata
 
 logger = logging.getLogger(__name__)
+
+
+def parse_origins(value: str) -> list[str]:
+    """Read a comma-separated list of exact browser origins. Wildcards are refused."""
+    origins = [item.strip() for item in value.split(",") if item.strip()]
+    for origin in origins:
+        parts = urlsplit(origin)
+        if "*" in origin or parts.scheme not in ("http", "https") or origin != f"{parts.scheme}://{parts.netloc}":
+            raise ValueError(f"Not an exact origin: {origin}")
+    return origins
+
+
+# Set only where browsers call the API directly. Compose keeps the API private behind Streamlit.
+ALLOWED_ORIGINS = parse_origins(os.environ.get("HOUSEPREDICT_ALLOWED_ORIGINS", ""))
+PUBLIC_API = os.environ.get("HOUSEPREDICT_PUBLIC_API") == "1"
 
 
 @asynccontextmanager
@@ -39,7 +57,18 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="HousePredict", lifespan=lifespan)
+app = FastAPI(
+    title="HousePredict",
+    lifespan=lifespan,
+    openapi_url=None if PUBLIC_API else "/openapi.json",
+)
+if ALLOWED_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=ALLOWED_ORIGINS,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
 
 
 @app.exception_handler(RequestValidationError)
@@ -113,3 +142,8 @@ def metrics(request: Request) -> dict:
         "development_cv": manifest["development_cv"],
         "held_out_test": manifest["held_out_test"],
     }
+
+
+# Last, so the routes above take precedence. Unset for Compose, where Streamlit is the interface.
+if PAGE_DIR := os.environ.get("HOUSEPREDICT_PAGE_DIR"):
+    app.mount("/", StaticFiles(directory=PAGE_DIR, html=True), name="page")

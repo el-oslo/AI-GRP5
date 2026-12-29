@@ -1,0 +1,18 @@
+# Built by deploy/build_release.py, which fills this folder with only the files copied below.
+FROM python:3.11.18-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HOME=/tmp
+WORKDIR /app
+COPY requirements-serve.txt ./
+RUN python -m pip install --no-cache-dir -r requirements-serve.txt
+COPY src/housepredict/ src/housepredict/
+COPY backend/app.py backend/app.py
+COPY model/ model/
+COPY page/ page/
+ENV HOUSEPREDICT_MODEL=model/candidate.joblib \
+    HOUSEPREDICT_MANIFEST=model/manifest.json \
+    HOUSEPREDICT_REQUIRE_APPROVED=1 \
+    HOUSEPREDICT_PUBLIC_API=1 \
+    HOUSEPREDICT_PAGE_DIR=page
+USER 10001:10001
+# Vercel routes to port 80 unless the project sets PORT.
+CMD ["sh", "-c", "exec python -m uvicorn backend.app:app --host 0.0.0.0 --port ${PORT:-80} --no-access-log"]
