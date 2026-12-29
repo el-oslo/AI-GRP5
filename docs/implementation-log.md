@@ -64,3 +64,9 @@
 - Parsed the workflow and Compose YAML with PyYAML and checked the deployment script and workflow shell steps using `bash -n`. A local Bash harness with Docker and HTTPS stubs exercised a successful release and a failed release restoring the previous release. The stubs did not exercise container or VPS behavior.
 - Marked the Windows-only `pywin32` pin and refreshed `dvc.lock` with `dvc repro`. Both development stages completed.
 - Docker is unavailable on this workstation. The GitHub CLI reported an invalid token for the configured account. Hosted CI, container builds and smoke checks, publication, VPS deployment, latency and live rollback remain pending. Production model approval, source publication terms, and authorized hosting also remain open.
+
+### Local Streamlit port troubleshooting
+
+- Checked Windows port state with `netstat -ano` and Python socket binds. API port 8000 was already serving `/ready` with HTTP 200. Ports 8501, 8502, 8001, 7860 and 8765 returned Windows socket error 10013 in this session. Port 8080 was bindable.
+- Started the Streamlit frontend on loopback port 8080 and requested `/_stcore/health`. It returned HTTP 200. Added a project-level `.streamlit/config.toml` to turn off usage statistics and changed the documented launch port to 8080. The email prompt on first Streamlit launch is optional and does not prevent the service from starting.
+- The active API on port 8000 and Streamlit smoke process were left as found/stopped respectively. An untracked `architecture-diagram.png` was present and was left untouched.

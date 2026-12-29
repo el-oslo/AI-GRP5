@@ -98,11 +98,11 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 The example digest is from the verified M2 run. The API expects its local candidate and manifest under `artifacts/m2`. Set the paths using the variables in `.env.example` if your authorized artifact is stored elsewhere. Use the digest from the trusted run record.
  
 ```powershell
-python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8501
+python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8080
 ```
- 
-Open `http://127.0.0.1:8501` and submit the form. The API accepts square feet, uses the fitted preprocessing pipeline, and returns a price in historical USD. The candidate is for local coursework. The approved metrics endpoint returns 503 while the release remains pending.
- 
+
+Open `http://127.0.0.1:8080` and submit the form. The project Streamlit config disables usage statistics and uses loopback by default. Choose another port only if 8080 is already in use. The API accepts square feet, uses the fitted preprocessing pipeline, and returns a price in historical USD. The candidate is for local coursework. The approved metrics endpoint returns 503 while the release remains pending.
+
 ```powershell
 $request = @{
   GrLivArea = 1600; OverallQual = 7; YearBuilt = 2005; BedroomAbvGr = 3
